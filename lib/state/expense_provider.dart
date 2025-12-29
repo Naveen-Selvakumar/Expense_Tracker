@@ -4,26 +4,30 @@ import '../data/models/expense.dart';
 
 class ExpenseProvider extends ChangeNotifier {
   List<Expense> expenses = [];
-  late var _db;
+  int _idCounter = 1;
 
   Future<void> initDB() async {
-    _db = await DBHelper.database();
-    fetchExpenses();
+    await fetchExpenses();
   }
 
   Future<void> addExpense(Expense expense) async {
-    await _db.insert("expenses", expense.toMap());
-    fetchExpenses();
+    expense.id = _idCounter++;
+    expenses.add(expense);
+    await DBHelper.saveExpenses(expenses);
+    notifyListeners();
   }
 
   Future<void> fetchExpenses() async {
-    final data = await _db.query("expenses", orderBy: "id DESC");
-    expenses = data.map((e) => Expense.fromMap(e)).toList();
+    expenses = await DBHelper.getExpenses();
+    if (expenses.isNotEmpty) {
+      _idCounter = expenses.map((e) => e.id ?? 0).reduce((a, b) => a > b ? a : b) + 1;
+    }
     notifyListeners();
   }
 
   Future<void> deleteExpense(int id) async {
-    await _db.delete("expenses", where: "id=?", whereArgs: [id]);
-    fetchExpenses();
+    expenses.removeWhere((e) => e.id == id);
+    await DBHelper.saveExpenses(expenses);
+    notifyListeners();
   }
 }

@@ -3,39 +3,63 @@ import 'package:provider/provider.dart';
 import '../../state/expense_provider.dart';
 import 'add_expense_page.dart';
 import 'edit_expense_page.dart';
+import 'stats_page.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String filter = "All";
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ExpenseProvider>();
+    final expenses = filter == "All"
+        ? p.expenses
+        : p.expenses.where((e) => e.category == filter).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Expense Tracker 💸")),
-      body: p.expenses.isEmpty
-          ? const Center(child: Text("No expenses added yet 😔"))
+      appBar: AppBar(
+        title: const Text("Expense Tracker 💸"),
+        actions: [
+          DropdownButton(
+            value: filter,
+            underline: const SizedBox(),
+            items: ["All", ...p.categories]
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
+            onChanged: (v) => setState(() => filter = v!),
+          ),
+          IconButton(
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const StatsPage())),
+          )
+        ],
+      ),
+      body: expenses.isEmpty
+          ? const Center(child: Text("No matching expenses 😔"))
           : ListView.builder(
-              itemCount: p.expenses.length,
+              itemCount: expenses.length,
               itemBuilder: (_, i) {
-                final e = p.expenses[i];
+                final e = expenses[i];
                 return Card(
                   child: ListTile(
-                    leading: const Icon(Icons.wallet),
-                    title: Text("${e.title} (₹${e.amount})"),
-                    subtitle: Text("${e.category} - ${e.date}"),
+                    title: Text("${e.title} - ₹${e.amount}"),
+                    subtitle: Text("${e.category} • ${e.date}"),
                     onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => EditExpensePage(e)),
-                    ),
+                      context, MaterialPageRoute(builder: (_) => EditExpensePage(e))),
                     onLongPress: () => p.deleteExpense(e.id!),
                   ),
                 );
               }),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
-        onPressed: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => AddExpensePage())),
+        onPressed: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const AddExpensePage())),
       ),
     );
   }

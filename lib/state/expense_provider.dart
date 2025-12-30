@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
 import '../data/local/db_helper.dart';
 import '../data/models/expense.dart';
 
 class ExpenseProvider extends ChangeNotifier {
   List<Expense> expenses = [];
-  late var db;
+  late Database db;
   
   List<String> categories = [
     "Food 🍔", "Transport 🚕", "Shopping 🛍️",
@@ -53,7 +54,7 @@ class ExpenseProvider extends ChangeNotifier {
   }
 
   String _reverseDate(String d) {
-    var p = d.split("/");
-    return "${p[2]}-${p[1]}-${p[0]}";
+    final parts = d.split("/");
+    return "${parts[2]}-${parts[1]}-${parts[0]}"; // yyyy-MM-dd
   }
 }

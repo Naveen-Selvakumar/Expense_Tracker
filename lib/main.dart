@@ -5,11 +5,16 @@ import 'state/expense_provider.dart';
 import 'state/theme_provider.dart';
 import 'ui/pages/home_page.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final expenseProvider = ExpenseProvider();
+  await expenseProvider.init(); // ⬅️ IMPORTANT FIX
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ExpenseProvider()..init()),
+        ChangeNotifierProvider(create: (_) => expenseProvider),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const ExpenseApp(),

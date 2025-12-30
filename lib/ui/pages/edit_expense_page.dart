@@ -40,8 +40,8 @@ class _EditExpensePageState extends State<EditExpensePage> {
             CategoryDropdown(value: category, onChange: (v) => setState(() => category = v)),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {
-                p.updateExpense(
+              onPressed: () async {
+                await p.updateExpense(
                   Expense(
                     id: widget.expense.id,
                     title: title.text,

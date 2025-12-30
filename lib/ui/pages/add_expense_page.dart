@@ -32,8 +32,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
             CategoryDropdown(value: category, onChange: (v) => setState(() => category = v)),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {
-                provider.addExpense(
+              onPressed: () async {
+                await provider.addExpense(
                   Expense(
                     title: title.text,
                     amount: double.parse(amount.text),

@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../state/expense_provider.dart';
 import '../../data/models/expense.dart';
-import 'package:intl/intl.dart';
+import '../widgets/category_dropdown.dart';
 
-class AddExpensePage extends StatelessWidget {
-  AddExpensePage({super.key});
+class AddExpensePage extends StatefulWidget {
+  const AddExpensePage({super.key});
 
-  final titleCtrl = TextEditingController();
-  final amountCtrl = TextEditingController();
-  final categoryCtrl = TextEditingController();
+  @override
+  State<AddExpensePage> createState() => _AddExpensePageState();
+}
+
+class _AddExpensePageState extends State<AddExpensePage> {
+  final title = TextEditingController();
+  final amount = TextEditingController();
+  String category = categories.first;
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ExpenseProvider>(context, listen: false);
+    final provider = context.read<ExpenseProvider>();
 
     return Scaffold(
       appBar: AppBar(title: const Text("Add Expense")),
@@ -21,26 +27,24 @@ class AddExpensePage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(decoration: const InputDecoration(labelText: "Title"), controller: titleCtrl),
-            TextField(decoration: const InputDecoration(labelText: "Amount"), controller: amountCtrl, keyboardType: TextInputType.number),
-            TextField(decoration: const InputDecoration(labelText: "Category"), controller: categoryCtrl),
-
+            TextField(controller: title, decoration: const InputDecoration(labelText: "Title")),
+            TextField(controller: amount, decoration: const InputDecoration(labelText: "Amount"), keyboardType: TextInputType.number),
+            CategoryDropdown(value: category, onChange: (v) => setState(() => category = v)),
             const SizedBox(height: 20),
-
             ElevatedButton(
               onPressed: () {
                 provider.addExpense(
                   Expense(
-                    title: titleCtrl.text,
-                    amount: double.parse(amountCtrl.text),
-                    category: categoryCtrl.text,
-                    date: DateFormat('dd/MM/yyyy').format(DateTime.now()),
+                    title: title.text,
+                    amount: double.parse(amount.text),
+                    category: category,
+                    date: DateFormat("dd/MM/yyyy").format(DateTime.now()),
                   ),
                 );
                 Navigator.pop(context);
               },
               child: const Text("Save"),
-            ),
+            )
           ],
         ),
       ),

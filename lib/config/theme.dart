@@ -6,11 +6,8 @@ class AppTheme {
     primarySwatch: Colors.indigo,
     textTheme: GoogleFonts.poppinsTextTheme(),
     scaffoldBackgroundColor: Colors.grey[200],
-    appBarTheme: AppBarTheme(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: Colors.indigo,
-      foregroundColor: Colors.white,
     ),
-    floatingActionButtonTheme:
-        FloatingActionButtonThemeData(backgroundColor: Colors.indigo),
   );
 }

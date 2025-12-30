@@ -6,10 +6,8 @@ import 'ui/pages/home_page.dart';
 
 void main() {
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ExpenseProvider()..initDB()),
-      ],
+    ChangeNotifierProvider(
+      create: (_) => ExpenseProvider()..init(),
       child: const ExpenseApp(),
     ),
   );
